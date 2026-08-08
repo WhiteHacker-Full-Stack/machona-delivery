@@ -1,0 +1,171 @@
+:root {
+  --landing-ink: #f4efe6;
+  --landing-muted: #c9c2b6;
+  --landing-bg: #0b0e12;
+  --landing-panel: rgba(19, 24, 31, 0.72);
+  --landing-panel-strong: rgba(26, 32, 41, 0.92);
+  --landing-line: rgba(255, 255, 255, 0.1);
+  --landing-red: #ff6b4a;
+  --landing-orange: #ff9a3c;
+  --landing-teal: #3bd2c4;
+  --landing-gold: #ffc35c;
+}
+
+body {
+  background:
+    radial-gradient(circle at top left, rgba(255, 107, 74, 0.24), transparent 28%),
+    radial-gradient(circle at top right, rgba(59, 210, 196, 0.18), transparent 24%),
+    linear-gradient(180deg, #080b0f 0%, #11161d 56%, #090c11 100%);
+  color: var(--landing-ink);
+}
+
+.landing-shell {
+  min-height: 100vh;
+}
+
+.landing-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.landing-glass {
+  border: 1px solid var(--landing-line);
+  background: var(--landing-panel);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    0 20px 80px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.landing-title {
+  font-family: "Avenir Next", "IBM Plex Sans", "Segoe UI", sans-serif;
+  letter-spacing: -0.05em;
+}
+
+.preview-window,
+.preview-phone {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0)),
+    var(--landing-panel-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 18px 60px rgba(0, 0, 0, 0.38);
+}
+
+.preview-window::after,
+.preview-phone::after {
+  content: "";
+  position: absolute;
+  inset: auto -15% -35% -15%;
+  height: 45%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent 62%);
+  pointer-events: none;
+}
+
+.preview-window {
+  border-radius: 28px;
+}
+
+.preview-phone {
+  border-radius: 36px;
+}
+
+.window-topline {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.traffic {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+}
+
+.dot-red {
+  background: #ff5f57;
+}
+
+.dot-gold {
+  background: #febc2e;
+}
+
+.dot-green {
+  background: #28c840;
+}
+
+.sidebar-strip {
+  background: linear-gradient(180deg, rgba(255, 107, 74, 0.18), rgba(255, 255, 255, 0.01));
+}
+
+.phone-notch {
+  width: 34%;
+  height: 22px;
+  border-radius: 0 0 16px 16px;
+  background: #030507;
+  margin: 0 auto;
+}
+
+.mini-map {
+  background:
+    radial-gradient(circle at 28% 34%, rgba(59, 210, 196, 0.42), transparent 18%),
+    radial-gradient(circle at 74% 60%, rgba(255, 154, 60, 0.32), transparent 18%),
+    linear-gradient(180deg, #112332 0%, #0f1720 100%);
+}
+
+.road-line {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.11);
+  border-radius: 999px;
+}
+
+.road-a {
+  width: 130%;
+  height: 18px;
+  left: -16%;
+  top: 40%;
+  transform: rotate(-16deg);
+}
+
+.road-b {
+  width: 120%;
+  height: 12px;
+  left: -8%;
+  top: 56%;
+  transform: rotate(12deg);
+}
+
+.road-c {
+  width: 12px;
+  height: 110%;
+  left: 56%;
+  top: -8%;
+  transform: rotate(6deg);
+}
+
+.hero-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(10px);
+  opacity: 0.7;
+}
+
+.hero-orb-a {
+  width: 180px;
+  height: 180px;
+  background: rgba(255, 107, 74, 0.22);
+  top: -30px;
+  right: 6%;
+}
+
+.hero-orb-b {
+  width: 140px;
+  height: 140px;
+  background: rgba(59, 210, 196, 0.16);
+  bottom: 16%;
+  left: -40px;
+}

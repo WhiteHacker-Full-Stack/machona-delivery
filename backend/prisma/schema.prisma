@@ -1,0 +1,313 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  pending
+  confirmed
+  rejected
+  preparing
+  finding_courier
+  courier_to_shop
+  courier_to_client
+  delivered
+  cancelled
+}
+
+enum BalanceTopupStatus {
+  pending
+  confirmed
+  rejected
+}
+
+enum ProductUnit {
+  kg
+  pcs
+  liter
+  gram
+}
+
+model User {
+  id        String    @id @default(cuid())
+  phone     String    @unique
+  firstName String    @map("first_name")
+  lastName  String    @map("last_name")
+  isBlocked Boolean   @default(false) @map("is_blocked")
+  blockReason String? @map("block_reason")
+  createdAt DateTime  @default(now()) @map("created_at")
+  addresses Address[]
+  orders    Order[]
+  shopsOwned Shop[]   @relation("ShopOwner")
+
+  @@map("users")
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  nameUz   String    @map("name_uz")
+  nameRu   String    @map("name_ru")
+  nameEn   String    @map("name_en")
+  icon     String    @default("Store")
+  shops    Shop[]
+  products Product[]
+
+  @@map("categories")
+}
+
+model AdminSetting {
+  key       String               @id
+  value     Json
+  updatedAt DateTime             @updatedAt @map("updated_at")
+  changes   AdminSettingChange[]
+
+  @@map("admin_settings")
+}
+
+model AdminSettingChange {
+  id         String       @id @default(cuid())
+  settingKey String       @map("setting_key")
+  changedBy  String       @map("changed_by")
+  oldValue   Json?        @map("old_value")
+  newValue   Json         @map("new_value")
+  createdAt  DateTime     @default(now()) @map("created_at")
+  setting    AdminSetting @relation(fields: [settingKey], references: [key], onDelete: Cascade)
+
+  @@map("admin_setting_changes")
+}
+
+model AdminBroadcastNotification {
+  id        String   @id @default(cuid())
+  audience  String
+  title     String
+  message   String
+  createdBy String   @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("admin_broadcast_notifications")
+}
+
+model Shop {
+  id          String    @id @default(cuid())
+  name        String
+  ownerId     String    @map("owner_id")
+  latitude    Float
+  longitude   Float
+  addressText String    @map("address_text")
+  imageUrl    String?   @map("image_url")
+  categoryId  String    @map("category_id")
+  rating      Float     @default(0)
+  isOnline    Boolean   @default(true) @map("is_online")
+  isBlocked   Boolean   @default(false) @map("is_blocked")
+  blockReason String?   @map("block_reason")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  owner       User      @relation("ShopOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  category    Category  @relation(fields: [categoryId], references: [id])
+  products    Product[]
+  orders      Order[]
+  balance     ShopBalance?
+  topups      BalanceTopup[]
+
+  @@map("shops")
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  shopId      String      @map("shop_id")
+  name        String
+  price       Int
+  imageUrl    String      @map("image_url")
+  categoryId  String      @map("category_id")
+  weight      Float
+  unit        ProductUnit
+  description String      @default("")
+  isAvailable Boolean     @default(true) @map("is_available")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  shop        Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  category    Category    @relation(fields: [categoryId], references: [id])
+  orderItems  OrderItem[]
+
+  @@map("products")
+}
+
+model Order {
+  id                   String               @id @default(cuid())
+  userId               String               @map("user_id")
+  shopId               String               @map("shop_id")
+  courierId            String?              @map("courier_id")
+  status               OrderStatus
+  totalPrice           Int                  @map("total_price")
+  deliveryPrice        Int                  @map("delivery_price")
+  deliveryAddress      String               @map("delivery_address")
+  deliveryAddressLabel String?              @map("delivery_address_label")
+  deliveryLatitude     Float?               @map("delivery_latitude")
+  deliveryLongitude    Float?               @map("delivery_longitude")
+  createdAt            DateTime             @default(now()) @map("created_at")
+  user                 User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shop                 Shop                 @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  items                OrderItem[]
+  statusHistory        OrderStatusHistory[]
+  notifications        OrderNotification[]
+  rating               Rating?
+  courierOrder         CourierOrder?
+  routeHistory         RouteHistory[]
+
+  @@map("orders")
+}
+
+model OrderNotification {
+  id        String   @id @default(cuid())
+  orderId    String   @map("order_id")
+  type      String
+  message   String
+  response  String?
+  createdAt DateTime @default(now()) @map("created_at")
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("order_notifications")
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String  @map("order_id")
+  productId String  @map("product_id")
+  quantity  Int
+  price     Int
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(cuid())
+  orderId   String      @map("order_id")
+  status    OrderStatus
+  createdAt DateTime    @default(now()) @map("created_at")
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("order_status_history")
+}
+
+model Rating {
+  id            String   @id @default(cuid())
+  orderId       String   @unique @map("order_id")
+  shopRating    Int?     @map("shop_rating")
+  shopComment   String?  @map("shop_comment")
+  courierRating Int?     @map("courier_rating")
+  courierComment String? @map("courier_comment")
+  createdAt     DateTime @default(now()) @map("created_at")
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("ratings")
+}
+
+model Address {
+  id          String  @id @default(cuid())
+  userId      String  @map("user_id")
+  name        String
+  latitude    Float
+  longitude   Float
+  addressText String  @map("address_text")
+  isDefault   Boolean @default(false) @map("is_default")
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("addresses")
+}
+
+model ShopBalance {
+  id          String   @id @default(cuid())
+  shopId       String   @unique @map("shop_id")
+  totalEarned Int      @default(0) @map("total_earned")
+  balance     Int      @default(0)
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  shop        Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@map("shop_balance")
+}
+
+model BalanceTopup {
+  id            String             @id @default(cuid())
+  shopId        String?            @map("shop_id")
+  courierId     String?            @map("courier_id")
+  amount        Int                @default(0)
+  paymentMethod String             @default("Other") @map("payment_method")
+  receiptUrl    String             @map("receipt_url")
+  status        BalanceTopupStatus @default(pending)
+  createdAt     DateTime           @default(now()) @map("created_at")
+  shop          Shop?              @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  courier       Courier?           @relation(fields: [courierId], references: [id], onDelete: Cascade)
+
+  @@map("balance_topups")
+}
+
+model Courier {
+  id              String            @id @default(cuid())
+  phone           String            @unique
+  firstName       String            @map("first_name")
+  lastName        String            @map("last_name")
+  rating          Float             @default(0)
+  totalDeliveries Int               @default(0) @map("total_deliveries")
+  isOnline        Boolean           @default(false) @map("is_online")
+  isBlocked       Boolean           @default(false) @map("is_blocked")
+  blockReason     String?           @map("block_reason")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  location        CourierLocation?
+  balance         CourierBalance?
+  topups          BalanceTopup[]
+  courierOrders   CourierOrder[]
+  routeHistory    RouteHistory[]
+
+  @@map("couriers")
+}
+
+model CourierLocation {
+  id         String   @id @default(cuid())
+  courierId   String   @unique @map("courier_id")
+  latitude   Float
+  longitude  Float
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  courier    Courier  @relation(fields: [courierId], references: [id], onDelete: Cascade)
+
+  @@map("courier_location")
+}
+
+model CourierBalance {
+  id          String   @id @default(cuid())
+  courierId   String   @unique @map("courier_id")
+  totalEarned Int      @default(0) @map("total_earned")
+  balance     Int      @default(0)
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  courier     Courier  @relation(fields: [courierId], references: [id], onDelete: Cascade)
+
+  @@map("courier_balance")
+}
+
+model CourierOrder {
+  id          String   @id @default(cuid())
+  courierId   String   @map("courier_id")
+  orderId     String   @unique @map("order_id")
+  acceptedAt  DateTime @default(now()) @map("accepted_at")
+  deliveredAt DateTime? @map("delivered_at")
+  courier     Courier  @relation(fields: [courierId], references: [id], onDelete: Cascade)
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("courier_orders")
+}
+
+model RouteHistory {
+  id        String   @id @default(cuid())
+  courierId String   @map("courier_id")
+  orderId   String   @map("order_id")
+  path      Json
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  courier   Courier  @relation(fields: [courierId], references: [id], onDelete: Cascade)
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([courierId, orderId])
+  @@map("route_history")
+}

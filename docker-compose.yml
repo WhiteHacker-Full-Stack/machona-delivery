@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: machona-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: machona
+      POSTGRES_USER: machona
+      POSTGRES_PASSWORD: machona123
+    ports:
+      - '5433:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

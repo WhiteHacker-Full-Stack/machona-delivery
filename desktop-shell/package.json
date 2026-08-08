@@ -1,0 +1,13 @@
+{
+  "name": "machona-desktop-shell",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/main.cjs",
+  "scripts": {
+    "dist": "electron-builder --config electron-builder.config.cjs"
+  },
+  "devDependencies": {
+    "electron": "^37.2.6",
+    "electron-builder": "^26.0.12"
+  }
+}

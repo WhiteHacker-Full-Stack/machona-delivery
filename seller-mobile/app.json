@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "Machona Seller",
+    "slug": "machona-seller",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "uz.machona.seller",
+      "buildNumber": "1.0.0",
+      "entitlements": {
+        "aps-environment": "development"
+      }
+    },
+    "android": {
+      "package": "uz.machona.seller",
+      "adaptiveIcon": {
+        "backgroundColor": "#DCFCE7",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-localization",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Machona Seller ilovasida dokon manzilini tanlash uchun joylashuv ruxsati kerak."
+        }
+      ],
+      "expo-notifications",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Machona Seller ilovasida dokon rasmi va chek yuklash uchun galereya ruxsati kerak.",
+          "cameraPermission": "Machona Seller ilovasida mahsulot va dokon rasmini olish uchun kamera ruxsati kerak."
+        }
+      ]
+    ]
+  }
+}
